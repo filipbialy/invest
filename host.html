@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Host console · The Snowflake Fund</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="host">
+<header class="topbar">
+  <div class="brand"><span class="coin" aria-hidden="true"></span> The Snowflake Fund <span class="muted">· host console</span></div>
+  <div class="topbar-right">
+    <span class="pill" id="status" data-s="connecting">Connecting…</span>
+    <label class="inline small" id="theme-top-wrap" hidden data-locked="1">Look <select id="theme-top" aria-label="Look"></select></label>
+    <span class="code-chip">Game <b id="code">·····</b></span>
+    <button class="btn ghost" data-act="open-screen">Open big screen ↗</button>
+    <button class="btn ghost danger" data-act="new-game" data-confirm="Start a new game? Everything in this one is cleared.">New game</button>
+  </div>
+</header>
+
+<main class="host-main">
+  <p class="warn-note">This tab is for you only: share the <b>big screen</b> tab or window in Zoom, never this one.</p>
+
+  <!-- SETUP -->
+  <section id="setup" class="card" hidden>
+    <h2>1 · Choose the projects</h2>
+    <p class="muted">Tick the projects that will pitch today, and use the arrows to set the pitching order. The list is kept only in this browser.</p>
+    <div class="look" hidden>
+      <div><h3>Look</h3><p class="muted small">The big screen and phones follow your choice. You can change it during the game from the top bar.</p></div>
+      <div class="theme-picker" id="theme-picker"></div>
+    </div>
+
+    <div class="setup-grid">
+      <div>
+        <div class="row gap">
+          <label class="btn">Load projects.json…<input type="file" id="file" accept=".json,application/json" hidden></label>
+          <button class="btn ghost danger" data-act="clear-cands" data-confirm="Remove every project from this list?">Clear list</button>
+        </div>
+        <div id="cands" class="cands"></div>
+      </div>
+      <div class="side-forms">
+        <form id="add-one" class="mini-form">
+          <h3>Add a project</h3>
+          <label>Project title<input name="title" required maxlength="80" placeholder="e.g. JustQueueIt"></label>
+          <label>Team members (comma-separated)<input name="members" maxlength="300" placeholder="e.g. Ana Correia, Hugo Sousa"></label>
+          <button class="btn">Add</button>
+        </form>
+        <form id="add-many" class="mini-form">
+          <h3>…or paste several</h3>
+          <label>One per line: <code>Title | Name, Name</code>
+            <textarea name="lines" rows="5" placeholder="CRiB | Alin Apostolache, Daniil Vereshchagin&#10;Word Twister | Andrea"></textarea></label>
+          <button class="btn">Add all</button>
+        </form>
+        <div class="mini-form">
+          <h3>Connection</h3>
+          <label>Message relay
+            <select id="broker"></select>
+          </label>
+          <p class="muted small">Public relays carry the game messages. If phones can't connect, switch relay here before opening the lobby.</p>
+        </div>
+      </div>
+    </div>
+    <div class="row end">
+      <span class="muted" id="sel-count"></span>
+      <button class="btn primary big" data-act="open-lobby">Open the lobby →</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" hidden>
+    <div class="game-grid">
+      <div class="card" id="control"></div>
+      <div class="card" id="join-card"></div>
+    </div>
+    <div class="game-grid">
+      <div class="card" id="players-card"></div>
+      <div class="card" id="rounds-card"></div>
+    </div>
+    <form class="card mini-form add-live" id="add-live">
+      <h3>Add a project that isn't on the list</h3>
+      <div class="add-live-row">
+        <label>Project title<input name="title" required maxlength="80" placeholder="e.g. JustQueueIt"></label>
+        <label>Team members (comma-separated)<input name="members" maxlength="300" placeholder="e.g. Davide Bettonagli, …"></label>
+        <button class="btn">Add to the game</button>
+      </div>
+      <p class="muted small">It goes to the end of the pitching order and appears on everyone's phone. If a team member has already joined as "Not presenting", change their project in the Investors list.</p>
+    </form>
+    <details class="card private" id="private">
+      <summary>🔒 Private: all amounts (don't share this)</summary>
+      <div id="amounts"></div>
+    </details>
+    <div class="card row gap" id="export-bar">
+      <button class="btn ghost" data-act="csv">Download results (CSV)</button>
+      <button class="btn ghost" data-act="json">Download full game (JSON)</button>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

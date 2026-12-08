@@ -81,6 +81,13 @@
 }
 
 /* ============ base ============ */
+/* No double-tap-to-zoom (iOS Safari): taps stay taps, pinch-zoom still works. */
+html, body { touch-action: manipulation; }
+button, .btn, .round, .chip-btn, .pick, .icon, .linkish, summary, label {
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button, .btn, .round, .chip-btn, .pick, .amount { -webkit-user-select: none; user-select: none; }
+
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
 :root[data-theme="cabin"] { color-scheme: light; }
@@ -104,7 +111,6 @@ code { background: var(--panel-strong); padding: .05em .35em; border-radius: 5px
 .err { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); padding: .55em .85em; border-radius: 12px; }
 .empty { color: var(--muted); font-style: italic; }
 [hidden] { display: none !important; }
-button, .btn, .round, .chip-btn, .pick { touch-action: manipulation; }
 
 /* ============ decorations ============ */
 .decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }

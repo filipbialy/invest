@@ -35,6 +35,7 @@
   let armed = null, armedT = null;
   let pick = null;       // selected favourite before confirming
   let lastKey = '';
+  let lastAppHtml = '';
   let error = '';
 
   const client = PG.connect(broker, s => PG.statusPill($('#status'), s));
@@ -179,31 +180,7 @@
     </div>`;
   }
 
-  function render(force) {
-    if (!S) return;
-    header();
-    const app = $('#app');
-    if (!joined()) {
-      const key = 'join:' + S.phase + ':' + S.projects.map(p => p.id).join(',') + ':' + !!pending + ':' + error + ':' + (P && P.removed ? 'r' : '');
-      if (key === lastKey && !force) return;
-      if (key === lastKey && force && app.querySelector('#join')) { // keep what's typed; just refresh the button
-        const b = app.querySelector('#join button'); if (b) { b.disabled = !!pending; b.textContent = pending ? 'Joining…' : 'Join with 100 coins'; }
-        return;
-      }
-      lastKey = key;
-      app.innerHTML = (P && P.removed ? '<p class="err center-text">The host removed you from the game. You can join again.</p>' : '') + joinView();
-      const f = $('#join');
-      if (f) f.onsubmit = e => {
-        e.preventDefault();
-        me.name = f.name.value.trim(); me.projectId = f.project.value;
-        if (!me.name || !me.projectId) return;
-        store.set(KEY, me);
-        lastKey = '';
-        send({ t: 'join', name: me.name, projectId: me.projectId === 'none' ? null : me.projectId });
-      };
-      return;
-    }
-    lastKey = '';
+  function buildView() {
     const p = S.current ? proj(S.current) : null;
     let h = '';
     switch (S.phase) {
@@ -230,15 +207,63 @@
       case 'finished': h = finishedView(); break;
       default: h = '<div class="center"><p class="muted">Waiting for the host…</p></div>';
     }
-    app.innerHTML = h + myList();
+    return h + myList();
+  }
+
+  function render(force) {
+    if (!S) return;
+    header();
+    const app = $('#app');
+    if (!joined()) {
+      const key = 'join:' + S.phase + ':' + S.projects.map(p => p.id).join(',') + ':' + !!pending + ':' + error + ':' + (P && P.removed ? 'r' : '');
+      if (key === lastKey && !force) return;
+      if (key === lastKey && force && app.querySelector('#join')) { // keep what's typed; just refresh the button
+        const b = app.querySelector('#join button'); if (b) { b.disabled = !!pending; b.textContent = pending ? 'Joining…' : 'Join with 100 coins'; }
+        return;
+      }
+      lastKey = key; lastAppHtml = '';
+      app.innerHTML = (P && P.removed ? '<p class="err center-text">The host removed you from the game. You can join again.</p>' : '') + joinView();
+      const f = $('#join');
+      if (f) f.onsubmit = e => {
+        e.preventDefault();
+        me.name = f.name.value.trim(); me.projectId = f.project.value;
+        if (!me.name || !me.projectId) return;
+        store.set(KEY, me);
+        lastKey = '';
+        send({ t: 'join', name: me.name, projectId: me.projectId === 'none' ? null : me.projectId });
+      };
+      return;
+    }
+    lastKey = '';
+    const html = buildView();
+    if (html !== lastAppHtml) { app.innerHTML = html; lastAppHtml = html; } // unchanged view: keep the same buttons
     tick();
+  }
+
+  /* Change the amount in place: the buttons stay the same elements under the finger,
+     so fast tapping on - and + is never broken up by a redraw. */
+  function setAmount(v) {
+    const max = Math.min(RULES.MAX, P ? P.remaining : RULES.MAX);
+    amount = Math.max(RULES.MIN, Math.min(v, max));
+    if (armed) { armed = null; clearTimeout(armedT); }
+    const box = document.querySelector('.invest');
+    if (!box) { render(true); return; }
+    box.querySelector('.amount span').textContent = amount;
+    box.querySelector('[data-step="-1"]').disabled = amount <= RULES.MIN;
+    box.querySelector('[data-step="1"]').disabled = amount >= max;
+    box.querySelectorAll('[data-amt]').forEach(b => b.classList.toggle('on', Number(b.dataset.amt) === amount));
+    const inv = box.querySelector('[data-act=invest]');
+    if (inv && !pending) inv.textContent = `Invest ${amount} coins`;
+    const pass = box.querySelector('[data-act=pass]');
+    if (pass && !pending) pass.textContent = 'Pass on this one';
+    lastAppHtml = buildView(); // the screen now matches this amount, so a state update won't redraw it
   }
 
   document.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
-    if (step) { amount += Number(step.dataset.step); armed = null; render(true); return; }
+    if (step) { if (!step.disabled) setAmount(amount + Number(step.dataset.step)); return; }
     const amt = e.target.closest('[data-amt]');
-    if (amt && !amt.disabled) { amount = Number(amt.dataset.amt); armed = null; render(true); return; }
+    if (amt) { if (!amt.disabled) setAmount(Number(amt.dataset.amt)); return; }
     const pk = e.target.closest('[data-pick]');
     if (pk) { pick = pk.dataset.pick; armed = null; render(true); return; }
     const act = e.target.closest('[data-act]');

@@ -104,6 +104,7 @@ code { background: var(--panel-strong); padding: .05em .35em; border-radius: 5px
 .err { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); padding: .55em .85em; border-radius: 12px; }
 .empty { color: var(--muted); font-style: italic; }
 [hidden] { display: none !important; }
+button, .btn, .round, .chip-btn, .pick { touch-action: manipulation; }
 
 /* ============ decorations ============ */
 .decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
